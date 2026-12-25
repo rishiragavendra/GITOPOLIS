@@ -33,7 +33,7 @@ export function Atmosphere({ shadow, level, center = [0, 0], reach = 96, still }
     u.cosmic.value += ((level >= 11 ? 0.9 : level >= 9 ? 0.28 : 0) - u.cosmic.value) * 0.03; u.tint.value.setHex(s.theme === 'terra' ? 0x2fa39a : 0xb45fd8);
     const L = light.current; L.position.set(center[0] + sky.dir.x * 160, sky.dir.y * 160, center[1] + sky.dir.z * 160); L.target.position.set(center[0], 0, center[1]); L.target.updateMatrixWorld(); L.color.copy(sky.sun); L.intensity = sky.sunInt * 0.78;
     hemi.current.color.copy(sky.amb); hemi.current.groundColor.setHex(s.theme === 'terra' ? 0x8fa065 : 0xb59aa8).multiplyScalar(1 - sky.night * 0.65); hemi.current.intensity = sky.ambInt * 1.15;
-    const fog = scene.fog as THREE.FogExp2; if (fog) { fog.color.copy(sky.hor).lerp(sky.low, 0.35); const to = s.weather === 'mist' ? 0.0072 : s.weather === 'rain' ? 0.0032 : s.weather === 'snow' ? 0.003 : 0.0011; fog.density += (to - fog.density) * 0.05; }
+    const fog = scene.fog as THREE.FogExp2; if (fog) { fog.color.copy(sky.hor).lerp(sky.low, 0.35); const to = (s.weather === 'mist' ? 0.0072 : s.weather === 'rain' ? 0.0019 : s.weather === 'snow' ? 0.003 : 0.0011) * Math.min(1, 250 / Math.max(60, st.camera.position.length())); fog.density += (to - fog.density) * 0.05; }
     const key = `${theme}${Math.round(clock.hour * 3)}${s.weather}`;
     if (key !== env.key && st.clock.elapsedTime - env.at > 0.25) {
       env.key = key; env.at = st.clock.elapsedTime; for (const k of ['top', 'hor', 'low', 'sun', 'dir'] as const) env.m.uniforms[k].value.copy(u[k].value); env.m.uniforms.night.value = Math.min(0.55, sky.night);
@@ -54,7 +54,7 @@ export function Atmosphere({ shadow, level, center = [0, 0], reach = 96, still }
 }
 
 /** Rounded toy-like clouds that drift below and around the model, plus far mountains rising out of them. */
-export function Horizon({ level, still }: { level: number; still: boolean }) {
+export function Horizon({ level, still, clear = 105 }: { level: number; still: boolean; /** radius kept free of clouds */ clear?: number }) {
   const theme = useApp((s) => s.theme), weather = useApp((s) => s.weather);
   const clouds = useRef<THREE.InstancedMesh>(null!), planets = useRef<THREE.Group>(null!);
   const seeds = useMemo(() => {
@@ -72,7 +72,7 @@ export function Horizon({ level, still }: { level: number; still: boolean }) {
     const b = new MeshBuilder(), r = new Rng(`hills:${theme}`);
     const peak = (x: number, z: number, R: number, H: number, snow: boolean, c: number[], jag: number) => {
       const o = r.range(0, 6); b.at(x, -120, z);
-      b.lathe(0, 0, 0, [[R, 0], [R * 0.74, H * 0.2], [R * 0.5, H * 0.42], [R * 0.3, H * 0.66], [R * 0.17, H * 0.86], [R * 0.1, H * 0.985], [0, H * 0.95]], 40, { c: c[0], r: 1 }, { colors: snow ? [c[0], c[0], c[1], c[2], 0xffffff, 0xffffff, 0xf2f4ff] : [c[0], c[0], c[1], c[1], c[2], c[2], c[2]], ripple: (a, k) => 1 + jag * (Math.sin(a * 5 + o) * 0.5 + Math.sin(a * 11 + o * 2) * 0.3 + (k === 3 ? Math.sin(a * 17) * 0.35 : 0)) });
+      b.lathe(0, 0, 0, [[R, 0], [R * 0.74, H * 0.2], [R * 0.5, H * 0.42], [R * 0.3, H * 0.66], [R * 0.17, H * 0.84], [R * (snow ? 0.09 : 0.06), H * 0.97], [0, H * (snow ? 0.95 : 1.02)]], 40, { c: c[0], r: 1 }, { colors: snow ? [c[0], c[0], c[1], c[2], 0xffffff, 0xffffff, 0xf2f4ff] : [c[0], c[0], c[1], c[1], c[2], c[2], c[2]], ripple: (a, k) => 1 + jag * (Math.sin(a * 5 + o) * 0.5 + Math.sin(a * 11 + o * 2) * 0.3 + (k === 3 ? Math.sin(a * 17) * 0.35 : 0)) });
     };
     if (theme === 'sakura') { peak(-430, -330, 330, 300, true, [0x5f7fc4, 0x7d9ad8, 0xb9cdf0], 0.05); for (let i = 0; i < 9; i++) { const a = 2.2 + i * 0.36 + r.range(-0.1, 0.1), R = r.range(420, 560); peak(Math.cos(a) * R, Math.sin(a) * R, r.range(110, 190), r.range(90, 160), false, [0x7f86c0, 0x9c98cc, 0xc6b4dc], 0.1); } }
     else for (let i = 0; i < 13; i++) { const a = 1.9 + i * 0.27 + r.range(-0.1, 0.1), R = r.range(380, 560); peak(Math.cos(a) * R, Math.sin(a) * R, r.range(100, 200), r.range(100, 215), false, i % 3 ? [0x4f9a7c, 0x6fb592, 0x9bd0a4] : [0x3f8a8a, 0x5fa9a4, 0x95cdc0], 0.12); }
@@ -97,7 +97,7 @@ export function Horizon({ level, still }: { level: number; still: boolean }) {
   useFrame((st) => {
     const t = still ? 0 : st.clock.elapsedTime, im = clouds.current, thick = weather === 'clear' ? 1 : 1.35;
     let k = 0;
-    for (const c of seeds) { let x = c.x + t * c.v * 1.4; x = ((((x + 430) % 860) + 860) % 860) - 430; const near = Math.max(0, 1 - Math.hypot(x, c.z) / 105), fade = Math.min(1, (430 - Math.abs(x)) / 60), y = c.y - (c.y < 0 ? near * 26 : -near * 22); for (const p of c.puffs) { const s = c.s * p[3] * thick * fade; M.makeScale(s * 1.15, s * 0.82, s); M.setPosition(x + p[0] * c.s, y + p[1] * c.s, c.z + p[2] * c.s); im.setMatrixAt(k++, M); } }
+    for (const c of seeds) { let x = c.x + t * c.v * 1.4; x = ((((x + 430) % 860) + 860) % 860) - 430; const near = Math.max(0, 1 - Math.hypot(x, c.z) / clear), fade = Math.min(1, (430 - Math.abs(x)) / 60), y = c.y - (c.y < 0 ? near * (clear > 105 ? 90 : 26) : -near * (clear > 105 ? 140 : 22)); for (const p of c.puffs) { const s = c.s * p[3] * thick * fade; M.makeScale(s * 1.15, s * 0.82, s); M.setPosition(x + p[0] * c.s, y + p[1] * c.s, c.z + p[2] * c.s); im.setMatrixAt(k++, M); } }
     im.instanceMatrix.needsUpdate = true;
     tint.copy(sky.hor).lerp(sky.sun, 0.3); cloudMat.color.setRGB(1, 1, 1).lerp(tint, 0.25 + sky.night * 0.45); cloudMat.emissive.copy(sky.hor).multiplyScalar(0.34 - sky.night * 0.12);
     hillMat.uniforms.hor.value.copy(sky.hor).lerp(sky.low, 0.3); hillMat.uniforms.sun.value.copy(sky.sun); hillMat.uniforms.dir.value.copy(sky.dir); hillMat.uniforms.night.value = sky.night;

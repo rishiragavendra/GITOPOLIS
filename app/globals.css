@@ -1,1 +1,80 @@
-@import "tailwindcss"; html,body{height:100%;margin:0}
+@import 'tailwindcss';
+
+/*
+  Everything is a plot. Panels, buttons and even the headline are cut from the
+  same slab as the city: a clean face on top, a band of turf, then a band of soil.
+*/
+:root {
+  --sky: #6ec8ef; --ink: #0f3d30; --soft: #3f6656; --face: #fbfef1; --dim: #e6f1cf; --turf: #6cb43a; --soil: #a65a33; --deep: #7b3f22;
+  --accent: #e4572e; --on-accent: #fffdf5; --sun: #ffcb3d; --water: #128aa8; --bar: #58a336;
+  --display: var(--font-terra); --track: 0.002em;
+}
+[data-theme='sakura'] {
+  --sky: #8fc2f7; --ink: #3a2145; --soft: #6f5377; --face: #fffafa; --dim: #ffe4ea; --turf: #ff9dbb; --soil: #b23a48; --deep: #7d2438;
+  --accent: #cf2f3c; --on-accent: #fffafa; --sun: #ffd447; --water: #2f74cf; --bar: #ec6f97;
+  --display: var(--font-sakura); --track: -0.01em;
+}
+@theme inline {
+  --color-ink: var(--ink); --color-soft: var(--soft); --color-face: var(--face); --color-dim: var(--dim); --color-turf: var(--turf); --color-soil: var(--soil);
+  --color-accent: var(--accent); --color-sun: var(--sun); --color-sky: var(--sky); --color-water: var(--water); --color-bar: var(--bar);
+  --font-display: var(--display); --font-body: var(--font-zen);
+}
+@layer base {
+html { background: var(--sky); color: var(--ink); scroll-behavior: smooth; transition: background-color 0.9s; }
+body { margin: 0; min-height: 100svh; font-family: var(--font-zen), system-ui, sans-serif; font-weight: 500; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .display { font-family: var(--display), var(--font-zen), sans-serif; font-weight: 400; letter-spacing: var(--track); line-height: 1.04; text-wrap: balance; }
+b, strong { font-weight: 900; }
+::selection { background: var(--sun); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+button, select, input[type='range'], input[type='checkbox'], summary, label:has(input) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+.slab { background: var(--face); color: var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--turf), 0 13px 0 var(--soil), 0 26px 34px -8px color-mix(in srgb, var(--deep) 42%, transparent); transition: background-color 0.9s, box-shadow 0.9s, color 0.9s; }
+.slab-thin { background: var(--face); color: var(--ink); border-radius: 13px; box-shadow: 0 3px 0 var(--turf), 0 8px 0 var(--soil), 0 16px 22px -8px color-mix(in srgb, var(--deep) 40%, transparent); transition: background-color 0.9s, box-shadow 0.9s, color 0.9s; }
+
+/* Blocks press into the ground */
+.plot { --h: 6px; --side: var(--soil); display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 44px; padding: 0.5em 1.05em; border-radius: 12px; background: var(--face); color: var(--ink); font-weight: 900; line-height: 1.15; text-align: center; box-shadow: 0 var(--h) 0 var(--side); transform: translateY(0); transition: transform 0.09s, box-shadow 0.09s, background-color 0.3s; user-select: none; }
+.plot:hover:not(:disabled) { --h: 8px; transform: translateY(-2px); }
+.plot:active:not(:disabled), .plot[aria-pressed='true'], .plot[aria-checked='true'] { --h: 1px; transform: translateY(5px); }
+.plot:disabled { opacity: 0.55; }
+.plot-dim { background: var(--dim); }
+.plot-go { background: var(--accent); color: var(--on-accent); --side: var(--deep); }
+.plot-sun { background: var(--sun); color: #33210a; --side: #b0761a; }
+.plot[aria-pressed='true'], .plot[aria-checked='true'] { background: var(--sun); --side: var(--deep); color: #33210a; }
+.plot-sm { min-height: 38px; padding: 0.35em 0.75em; font-size: 0.875rem; border-radius: 10px; --h: 4px; }
+.plot-sm:active:not(:disabled), .plot-sm[aria-pressed='true'], .plot-sm[aria-checked='true'] { transform: translateY(3px); }
+.plot-sq { width: 46px; padding: 0; }
+.quiet { min-height: 40px; padding: 0.3em 0.6em; border-radius: 10px; font-weight: 700; }
+.quiet:hover { background: var(--dim); }
+@media (pointer: coarse) { .plot-sm, .quiet { min-height: 44px; } }
+
+/* Headline cut from the same ground */
+.carved { color: var(--face); text-shadow: 0 1px 0 var(--turf), 0 2px 0 var(--turf), 0 3px 0 var(--turf), 0 4px 0 var(--turf), 0 5px 0 var(--soil), 0 6px 0 var(--soil), 0 7px 0 var(--soil), 0 8px 0 var(--soil), 0 9px 0 var(--soil), 0 10px 0 var(--deep), 0 11px 0 var(--deep), 0 20px 26px color-mix(in srgb, var(--deep) 55%, transparent); }
+.carved-sm { color: var(--face); text-shadow: 0 1px 0 var(--turf), 0 2px 0 var(--turf), 0 3px 0 var(--soil), 0 4px 0 var(--soil), 0 5px 0 var(--deep), 0 10px 12px color-mix(in srgb, var(--deep) 50%, transparent); }
+
+.field { width: 100%; min-height: 46px; padding: 0.5em 0.85em; border-radius: 11px; background: #fff; color: var(--ink); border: 2px solid color-mix(in srgb, var(--ink) 60%, transparent); font-weight: 700; }
+.field::placeholder { color: color-mix(in srgb, var(--ink) 62%, transparent); font-weight: 500; }
+.field[aria-invalid='true'] { border-color: var(--accent); }
+
+input[type='range'] { appearance: none; width: 100%; height: 30px; background: transparent; touch-action: pan-y; }
+input[type='range']::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(var(--turf) 45%, var(--soil) 45%); }
+input[type='range']::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(var(--turf) 45%, var(--soil) 45%); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 26px; margin-top: -13px; border-radius: 7px; background: var(--sun); box-shadow: 0 4px 0 var(--deep); border: 2px solid var(--face); }
+input[type='range']::-moz-range-thumb { width: 22px; height: 24px; border-radius: 7px; background: var(--sun); box-shadow: 0 4px 0 var(--deep); border: 2px solid var(--face); }
+input[type='checkbox'] { appearance: none; width: 46px; height: 26px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 34%, var(--face)); position: relative; flex: none; transition: background-color 0.2s; }
+input[type='checkbox']::after { content: ''; position: absolute; left: 3px; top: 2px; width: 20px; height: 19px; border-radius: 6px; background: var(--face); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 55%, transparent); transition: transform 0.2s; }
+input[type='checkbox']:checked { background: var(--bar); }
+input[type='checkbox']:checked::after { transform: translateX(19px); }
+}
+
+dialog { margin: auto; border: 0; padding: 0; color: inherit; max-width: calc(100vw - 24px); max-height: calc(100svh - 40px); }
+dialog::backdrop { background: color-mix(in srgb, var(--ink) 48%, transparent); }
+.scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--turf) transparent; overscroll-behavior: contain; }
+.num { font-variant-numeric: tabular-nums; }
+
+@keyframes dig { from { background-position: 0 0; } to { background-position: 44px 0; } }
+.digging { background: repeating-linear-gradient(115deg, var(--turf) 0 14px, var(--sun) 14px 22px, var(--soil) 22px 30px, var(--turf) 30px 44px); background-size: 44px 100%; animation: dig 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; } html { scroll-behavior: auto; } }
+[data-still='true'] .digging { animation: none; }

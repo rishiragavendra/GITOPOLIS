@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useApp } from '@/stores/app';
-import { heightAt, RIVER, U, V, type Warp } from '../gen/layout';
+import { heightAt, place, RIVER, U, V, type Warp } from '../gen/layout';
 import { deckHeight, zoneAt } from '../gen/ground';
 import { live, mainCity } from './CityLayer';
 
@@ -23,7 +23,7 @@ export function CameraRig({ span = 1, level = 1, framing, interactive, still, sc
   const mode = useApp((s) => s.mode), focus = useApp((s) => s.focus), resetAt = useApp((s) => s.resetAt), autoRotate = useApp((s) => s.autoRotate);
   const idle = useRef(0), t0 = useRef(0), stop = useRef(-1), walk = useRef({ x: 0, z: 0, yaw: 0, pitch: 0, y: 0 }), keys = useRef(new Set<string>());
   const aspect = size.width / size.height;
-  const lift = span > 1 ? 4 : level >= 10 ? 17 : level >= 8 ? 9 : 4, dist = (span > 1 ? 330 : level >= 10 ? 282 : level >= 8 ? 250 : 236) * Math.max(1, (span > 1 ? 1.9 : 1.32) / aspect);
+  const lift = span > 1 ? 4 : level >= 10 ? 17 : level >= 8 ? 9 : 4, dist = (span > 1 ? 430 : level >= 10 ? 282 : level >= 8 ? 250 : 236) * Math.max(1, (span > 1 ? 1.9 : aspect < 0.8 ? 1.02 : 1.32) / aspect);
   const custom = mode === 'flyover' || mode === 'walk';
 
   const paths = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Vector3(), l: new THREE.Vector3(120, 100, 140), at: new THREE.Vector3() }), []);
@@ -35,8 +35,8 @@ export function CameraRig({ span = 1, level = 1, framing, interactive, still, sc
     c.maxPolarAngle = mode === 'street' ? 1.52 : 1.5; c.minDistance = mode === 'street' ? 2 : 9; c.maxDistance = dist * 1.7;
     if (mode === 'orbit' || mode === 'overview') { const e = DIR.clone().multiplyScalar(dist); c.setLookAt(e.x, e.y + lift, e.z, 0, lift, 0, go); }
     if (mode === 'map') c.setLookAt(0, dist * 0.98, 0.5, 0, 0, 0, go);
-    if (mode === 'street' && main) { const w = main.warp, u = 35.5, v = 88, h = heightAt(u, v, w); c.setLookAt(u - U / 2 + 1, h + 2.2, v - V / 2 + 6, u - U / 2, h + 2.4, v - V / 2 - 3, go); }
-    if (mode === 'walk' && main) { const w = main.warp, u = RIVER.bankA + 1.6, v = 92; walk.current = { x: u - U / 2 + w.a * Math.sin((Math.PI * u) / U) * Math.sin((Math.PI * v) / V) * Math.sin((v / V) * 6.9 + w.p), z: v - V / 2, yaw: 0.35, pitch: 0.06, y: heightAt(u, v, w) + 1.5 }; }
+    if (mode === 'street' && main) { const w = main.warp, h = heightAt(35.5, 96, w), [ex, ez] = place(34.6, 97, w), [lx, lz] = place(35.5, 90, w); c.setLookAt(ex, h + 1.9, ez, lx, h + 2.5, lz, go); }
+    if (mode === 'walk' && main) { const w = main.warp, u = RIVER.bankA + 1.6, v = 92; const [x, z] = place(u, v, w); walk.current = { x, z, yaw: 0, pitch: 0.06, y: heightAt(u, v, w) + 1.5 }; }
     if (!custom) return;
     return () => { const p = camera.position, d = new THREE.Vector3(); camera.getWorldDirection(d); c.setLookAt(p.x, p.y, p.z, p.x + d.x * 30, p.y + d.y * 30, p.z + d.z * 30, false); };
   }, [mode, dist, interactive, custom, still, span, camera, resetAt, lift]);
@@ -69,6 +69,8 @@ export function CameraRig({ span = 1, level = 1, framing, interactive, still, sc
       if (scrollDriven && !custom) { const a = Math.atan2(DIR.x, DIR.z) + (fr.spin ?? 0), pol = Math.acos(DIR.y) + (fr.tilt ?? 0); void c.rotateTo(a, pol, false); void c.dollyTo(dist / (fr.zoom ?? 1), false); }
     } else if (pc.view?.enabled) pc.clearViewOffset();
 
+    const lens = mode === 'walk' ? 62 : mode === 'street' ? 52 : mode === 'flyover' ? 40 : 30; if (Math.abs(pc.fov - lens) > 0.05) { pc.fov += (lens - pc.fov) * (still ? 1 : 1 - Math.exp(-5 * dt)); pc.updateProjectionMatrix(); }
+
     if (mode === 'flyover') {
       if (!still) t0.current += dt / 58; const t = t0.current % 1; flight.eye.getPoint(t, paths.p); flight.look.getPoint(t, paths.q);
       const main = mainCity()?.city.data; if (main) { const [u, v] = toPlan(paths.p.x, paths.p.z, main.warp); if (u > 0 && u < U && v > 0 && v < V) for (const pl of main.plots) if (pl.state === 'built' && Math.abs(pl.x - paths.p.x) < 3.6 && Math.abs(pl.z - paths.p.z) < 3.6) paths.p.y = Math.max(paths.p.y, pl.top + 2.5); }
@@ -77,7 +79,7 @@ export function CameraRig({ span = 1, level = 1, framing, interactive, still, sc
       const w = walk.current, k = keys.current, main = mainCity()?.city.data; if (!main) return;
       const f = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0), sd = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0), sp = (k.has('shift') ? 9 : 4.6) * dt; if (k.has('arrowleft')) w.yaw += 1.6 * dt; if (k.has('arrowright')) w.yaw -= 1.6 * dt;
       const nx = w.x + (-Math.sin(w.yaw) * f + Math.cos(w.yaw) * sd) * sp, nz = w.z + (-Math.cos(w.yaw) * f - Math.sin(w.yaw) * sd) * sp;
-      const ok = (x: number, z: number) => { const [u, v] = toPlan(x, z, main.warp); if (u < 1 || v < 1 || u > U - 1 || v > V - 1) return false; if (u > RIVER.a - 0.2 && u < RIVER.b + 0.2 && zoneAt(RIVER.bankA - 1, v, 9) !== 'road' && zoneAt(RIVER.bankA - 1, v, 9) !== 'walk') return false; return !main.plots.some((p) => p.state === 'built' && Math.abs(p.x - x) < 1.95 && Math.abs(p.z - z) < 1.95); };
+      const ok = (x: number, z: number) => { const [u, v] = toPlan(x, z, main.warp); if (u < 1 || v < 1 || u > U - 1 || v > V - 1) return false; if (u > RIVER.a - 0.2 && u < RIVER.b + 0.2 && zoneAt(RIVER.bankA - 1, v, 9) !== 'road' && zoneAt(RIVER.bankA - 1, v, 9) !== 'walk') return false; return !main.plots.some((p) => p.state === 'built' && Math.hypot(p.x - x, p.z - z) < 2.35); };
       if (ok(nx, nz)) { w.x = nx; w.z = nz; } else if (ok(nx, w.z)) w.x = nx; else if (ok(w.x, nz)) w.z = nz;
       const [u, v] = toPlan(w.x, w.z, main.warp), gy = deckHeight(u, v, main.warp) + 1.45; w.y += (gy - w.y) * (1 - Math.exp(-10 * dt));
       const bob = f || sd ? Math.sin(st.clock.elapsedTime * 9) * 0.035 : 0; camera.position.set(w.x, w.y + bob, w.z); camera.rotation.set(w.pitch, w.yaw, 0, 'YXZ');

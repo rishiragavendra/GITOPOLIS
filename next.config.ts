@@ -17,7 +17,7 @@ const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   // Server-only files end in .api.ts, so the static GitHub Pages build simply does not see them.
-  pageExtensions: pages ? ['tsx', 'ts'] : ['tsx', 'ts', 'api.ts'],
+  pageExtensions: pages ? ['tsx', 'ts'] : ['tsx', 'ts', 'api.ts', 'api.tsx'],
   ...(pages ? { output: 'export' as const, basePath, trailingSlash: true, images: { unoptimized: true } } : {
     async headers() {
       return [{ source: '/:path*', headers: [

@@ -18,7 +18,7 @@ export function safeEqual(a: string, b: string) {
 }
 
 const COOKIE = 'gitopolis_session';
-const options = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' && !process.env.ALLOW_INSECURE_COOKIES, path: '/' };
+const options = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' && process.env.ALLOW_INSECURE_COOKIES !== '1', path: '/' };
 
 export interface Session { email: string; admin: boolean; exp: number }
 const sign = (body: string) => createHmac('sha256', secret()).update(body).digest('base64url');

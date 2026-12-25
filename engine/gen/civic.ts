@@ -132,7 +132,7 @@ export function buildCivic(b: MeshBuilder, warp: Warp, theme: ThemeId, level: nu
   for (const d of DEFS) {
     if (d.level > level || (d.until && level > d.until)) continue;
     const s = 'u' in d.at ? { ...site(d.at.u, d.at.v, warp), y: heightAt(d.at.u, d.at.v, warp) } : { ...d.at, rot: 0 };
-    b.at(s.x, s.y, s.z, d.id === 'station' ? 0 : s.rot).owner(d.level <= 1 ? -1 : (levelDays[d.level - 1] ?? -1), 'u' in d.at ? s.y : s.y - 8);
+    b.at(s.x, s.y, s.z, d.id === 'station' ? 0 : s.rot).owner(d.level <= 1 ? -1 : (levelDays[d.level - 1] ?? -1), 'u' in d.at ? s.y : 1000 + s.y - 8);
     d.build({ b, r: new Rng(`${seed}:${d.id}`), terra });
     out.push({ id: d.id, name: terra ? d.terra : d.sakura, level: d.level, x: s.x, y: s.y, z: s.z, height: d.height, radius: d.radius, note: d.note });
   }

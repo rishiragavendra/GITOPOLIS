@@ -31,4 +31,4 @@ export const useApp = create<AppState>()(persist((set) => ({ ...DEFAULTS, ...ses
   name: 'gitopolis', version: 1, storage: createJSONStorage(() => localStorage), skipHydration: true,
   partialize: (s) => Object.fromEntries((Object.keys(DEFAULTS) as (keyof Settings)[]).map((k) => [k, s[k]])),
 }));
-export const resetSession = () => useApp.setState(session);
+export const resetSession = () => { useApp.setState(session); };

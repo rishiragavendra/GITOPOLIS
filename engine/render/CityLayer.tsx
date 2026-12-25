@@ -16,6 +16,8 @@ import type { Preset } from './quality';
 export interface CitySpec { id: string; data: Dataset; analysis: Analysis }
 /** What the camera, the picker and the panels can see. Not React state: it changes every frame. */
 export const live: { cities: Map<string, { city: City; offset: number }>; playhead: number; loading: number } = { cities: new Map(), playhead: 0, loading: 0 };
+/** Two cities sit side by side as the default camera sees them, not along the x axis. */
+export const SIDE = [0.757, -0.653] as const;
 export const SECONDS_PER_YEAR = 30;
 export const mainCity = () => live.cities.values().next().value ?? null;
 
@@ -40,7 +42,7 @@ export function CityLayer({ spec, offset = 0, preset, reveal, still, onPhase }: 
     Promise.all([requestWorld(input), leave]).then(([world]) => {
       if (dead) return;
       const c = new City(world, theme, { shadows: preset.shadow > 0, detail: preset.detail, traffic: preset.traffic });
-      c.group.position.x = offset; scene.add(c.group);
+      c.group.position.set(offset * SIDE[0], 0, offset * SIDE[1]); scene.add(c.group);
       if (old) old.dispose();
       current.current = c; live.cities.set(spec.id, { city: c, offset }); first.current = false;
       phase.current?.('building', world.ms);
@@ -81,8 +83,9 @@ export function pick(camera: THREE.Camera, x: number, y: number): { city: string
   ray.setFromCamera(new THREE.Vector2(x, y), camera);
   let best: ReturnType<typeof pick> = null, d = Infinity;
   for (const [id, { city, offset }] of live.cities) {
-    for (const p of city.data.plots) { if (p.index < 0) continue; box.min.set(p.x + offset - 1.6, p.y - 0.4, p.z - 1.6); box.max.set(p.x + offset + 1.6, Math.max(p.top, p.y + 0.5), p.z + 1.6); if (ray.ray.intersectBox(box, hit)) { const q = hit.distanceTo(ray.ray.origin); if (q < d) { d = q; best = { city: id, plot: p.index }; } } }
-    for (const l of city.data.landmarks) { if (l.id === 'legacy' || l.id === 'elevator') continue; const r = l.radius * 0.62; box.min.set(l.x + offset - r, l.y - 0.5, l.z - r); box.max.set(l.x + offset + r, l.y + l.height, l.z + r); if (ray.ray.intersectBox(box, hit)) { const q = hit.distanceTo(ray.ray.origin); if (q < d) { d = q; best = { city: id, landmark: l.id }; } } }
+    const ox = offset * SIDE[0], oz = offset * SIDE[1];
+    for (const p of city.data.plots) { if (p.index < 0) continue; box.min.set(p.x + ox - 1.6, p.y - 0.4, p.z + oz - 1.6); box.max.set(p.x + ox + 1.6, Math.max(p.top, p.y + 0.5), p.z + oz + 1.6); if (ray.ray.intersectBox(box, hit)) { const q = hit.distanceTo(ray.ray.origin); if (q < d) { d = q; best = { city: id, plot: p.index }; } } }
+    for (const l of city.data.landmarks) { if (l.id === 'legacy' || l.id === 'elevator') continue; const r = l.radius * 0.62; box.min.set(l.x + ox - r, l.y - 0.5, l.z + oz - r); box.max.set(l.x + ox + r, l.y + l.height, l.z + oz + r); if (ray.ray.intersectBox(box, hit)) { const q = hit.distanceTo(ray.ray.origin); if (q < d) { d = q; best = { city: id, landmark: l.id }; } } }
   }
   return best;
 }

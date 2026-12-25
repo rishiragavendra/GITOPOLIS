@@ -18,5 +18,7 @@ export class Rng {
   range(a: number, b: number) { return a + (b - a) * this.next(); }
   int(a: number, b: number) { return Math.floor(this.range(a, b + 1)); }
   pick<T>(a: readonly T[]): T { return a[Math.floor(this.next() * a.length)]; }
+  /** Fisher–Yates. Sorting with a random comparator would differ between engines. */
+  shuffle<T>(a: T[]): T[] { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   chance(p: number) { return this.next() < p; }
 }

@@ -6,9 +6,10 @@ import { seedFor } from '../gen/world';
 import type { CitySpec } from './CityLayer';
 
 /** The same plots in 2D, for browsers without WebGL. Same dates, same places, same counts. */
-export default function FlatCity({ specs, label, onPick }: { specs: CitySpec[]; label: string; onPick?: (r: { city: string; plot: number } | null) => void }) {
+export default function FlatCity({ specs, label, onPick, onReady }: { specs: CitySpec[]; label: string; onReady?: () => void; onPick?: (r: { city: string; plot: number } | null) => void }) {
   const ref = useRef<HTMLCanvasElement>(null), theme = useApp((s) => s.theme), day = useApp((s) => s.day), hits = useRef<{ city: string; plot: number; x: number; y: number; h: number; k: number }[]>([]);
   const cities = useMemo(() => specs.map((s) => ({ id: s.id, ...buildPlots(s.data.days, s.data.range, seedFor(s.data.profile.login, s.data.range.from)) })), [specs]);
+  useEffect(() => { onReady?.(); }, [onReady]);
   useEffect(() => {
     const c = ref.current!, draw = () => {
       const w = (c.width = c.clientWidth * devicePixelRatio), h = (c.height = c.clientHeight * devicePixelRatio), x = c.getContext('2d')!, t = theme === 'terra'; hits.current = [];

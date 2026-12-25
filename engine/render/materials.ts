@@ -25,10 +25,12 @@ vOwner = aGrow.x;
 #else
   float gm = aGrow.x < 0.0 ? 1.0 : clamp((uDay - aGrow.x) / 2.6, 0.0, 1.0);
   float keep = aGrow.x < 0.0 && aGrow.y == 0.0 ? 1.0 : 0.0; // terrain never folds away
-  gm *= mix(morphAt(position.xz), 1.0, keep);
+  // Bases above 500 mark things that float free of the ground: they move as one piece.
+  float afloat = step(500.0, aGrow.y); float base = aGrow.y - 1000.0 * afloat;
+  gm *= mix(afloat > 0.5 ? morphAt(vec2(0.0, 60.0)) : morphAt(position.xz), 1.0, keep);
   float gs = gm >= 1.0 ? 1.0 : backOut(gm);
-  transformed.y = aGrow.y + (transformed.y - aGrow.y) * gs;
-  if (gm < 0.004) transformed = vec3(position.x, -400.0, position.z);
+  transformed.y = base + (transformed.y - base) * gs - (1.0 - smoothstep(0.0, 0.14, gm)) * 1.7;
+  if (afloat > 0.5 && gm < 0.004) transformed = vec3(position.x, -400.0, position.z);
 #endif`;
 const SWAY = /* glsl */ `
 #ifdef USE_INSTANCING
@@ -91,8 +93,8 @@ export function cityMaterial(u: CityUniforms, o: { tintable?: boolean } = {}) {
         float glow = vCol.a;
         vec3 em = vec3(0.0);
         if (kind == 3) em = pow(vCol.rgb, vec3(2.2)) * (0.75 + 1.7 * uNight) * (0.88 + 0.12 * sin(uTime * 1.6 + vW.y * 0.4));
-        else if (glow > 0.02) { vec3 lamp = mix(uWarm, pow(vCol.rgb, vec3(2.2)), 0.42); em = lamp * glow * (0.05 + 2.3 * uNight); }
-        if (uSel > -50.0 && abs(vOwner - uSel) < 0.5) em += vec3(1.0, 0.82, 0.42) * (0.16 + 0.14 * uPulse);
+        else if (glow > 0.02) { vec3 lamp = mix(uWarm, pow(vCol.rgb, vec3(2.2)), 0.2); em = lamp * glow * (0.05 + 2.3 * uNight); }
+        if (uSel > -50.0 && abs(vOwner - uSel) < 0.5) em += vec3(1.0, 0.78, 0.36) * (0.035 + 0.05 * uPulse) + diffuseColor.rgb * (0.12 + 0.2 * uPulse);
         totalEmissiveRadiance = em;`);
   };
   return m;

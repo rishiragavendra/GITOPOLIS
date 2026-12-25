@@ -83,9 +83,10 @@ export default function Stage({ specs, interactive = true, reveal = true, framin
   const quality = useApp((s) => s.quality), still = useStill(), mode = useApp((s) => s.mode);
   const [env, setEnv] = useState<{ ok: boolean; auto: Exclude<typeof quality, 'auto'> } | null>(null), [lost, setLost] = useState(false);
   useEffect(() => { queueMicrotask(() => setEnv({ ok: gpuName() !== null, auto: autoPreset() })); return () => { canvasEl = null; }; }, []);
+  const flatReady = useMemo(() => () => onPhase?.('ready'), [onPhase]);
   const preset = useMemo(() => { const base = PRESETS[quality === 'auto' ? (env?.auto ?? 'medium') : quality]; return specs.length > 1 ? { ...base, detail: Math.min(1, base.detail), density: base.density * 0.5, traffic: base.traffic * 0.6, shadow: Math.min(2048, base.shadow), ao: false } : base; }, [quality, env, specs.length]);
   if (!env) return <div className={className} aria-hidden />;
-  if (!env.ok || lost) return <div className={className}><FlatCity specs={specs} label={label} onPick={onPick} /></div>;
+  if (!env.ok || lost) return <div className={className}><FlatCity specs={specs} label={label} onPick={onPick} onReady={flatReady} /></div>;
   const composer = preset.bloom || preset.ao, top = Math.max(...specs.map((s) => s.analysis.civ.level)), two = specs.length > 1;
   return (
     <div className={className} role="img" aria-label={label}>
@@ -94,10 +95,10 @@ export default function Stage({ specs, interactive = true, reveal = true, framin
         onCreated={({ gl }) => { canvasEl = gl.domElement; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; gl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setLost(true); }); }}>
         <Governor preset={preset} active={quality === 'auto'} />
         <Atmosphere shadow={preset.shadow} level={top} still={still} reach={two ? 160 : 96} />
-        <Horizon level={top} still={still} />
+        <Horizon level={top} still={still} clear={two ? 215 : 105} />
         <Particles count={preset.particles} still={still} />
         <Birds still={still} />
-        {specs.map((s, i) => <CityLayer key={s.id} spec={s} offset={two ? (i ? 76 : -76) : 0} preset={preset} reveal={reveal} still={still} onPhase={(p, ms) => { if (ms) metrics.gen = ms; if (i === 0) onPhase?.(p, ms); }} />)}
+        {specs.map((s, i) => <CityLayer key={s.id} spec={s} offset={two ? (i ? 84 : -84) : 0} preset={preset} reveal={reveal} still={still} onPhase={(p, ms) => { if (ms) metrics.gen = ms; if (i === 0) onPhase?.(p, ms); }} />)}
         <Labels specs={specs} />
         <CameraRig span={specs.length} level={top} framing={framing} scrollDriven={scrollDriven} interactive={interactive} still={still} />
         {interactive && onPick && mode !== 'walk' && <Picker onPick={onPick} />}

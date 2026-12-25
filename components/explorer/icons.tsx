@@ -1,0 +1,3 @@
+import { Building2, CalendarCheck, CalendarRange, Coffee, Fence, FlaskConical, Flower2, Footprints, Globe, Hammer, Landmark, Layers, Leaf, Mountain, Orbit, Rocket, Sparkles, Sprout, Sun, Sunrise, Tent, TrainFront, TreePine, Trees, Wind, type LucideIcon } from 'lucide-react';
+const map: Record<string, LucideIcon> = { Building2, CalendarCheck, CalendarRange, Coffee, Fence, FlaskConical, Flower2, Footprints, Globe, Hammer, Landmark, Layers, Leaf, Mountain, Orbit, Rocket, Sparkles, Sprout, Sun, Sunrise, Tent, TrainFront, TreePine, Trees, Wind };
+export function AchievementIcon({ name, size = 22 }: { name: string; size?: number }) { const I = map[name] ?? Sparkles; return <I size={size} aria-hidden />; }

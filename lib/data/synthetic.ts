@@ -21,7 +21,7 @@ export function patternDays(p: LabPattern, from: string, to: string, seed = 'lab
   for (let w = 0; w < Math.min(53, p.weeks); w++) {
     if (p.breakWeeks && w >= breakStart && w < breakStart + p.breakWeeks) continue;
     // Weekdays first, then the weekend, with a little seeded shuffling inside the week.
-    const order = [1, 2, 3, 4, 5].sort(() => rng.next() - 0.5).concat([6, 0].sort(() => rng.next() - 0.5));
+    const order = rng.shuffle([1, 2, 3, 4, 5]).concat(rng.shuffle([6, 0]));
     for (const wd of order.slice(0, p.daysPerWeek)) {
       const i = w * 7 - lead + wd;
       if (i >= 0 && i < days.length) active.push(i);
@@ -69,7 +69,7 @@ export const LEVEL_PATTERNS: { pattern: LabPattern; earlierYears: number }[] = [
   { pattern: { perDay: 7, daysPerWeek: 2, weeks: 53, breakWeeks: 0, burst: 0.2 }, earlierYears: 0 },
   { pattern: { perDay: 8, daysPerWeek: 3, weeks: 53, breakWeeks: 14, burst: 0.2 }, earlierYears: 0 },
   { pattern: { perDay: 10, daysPerWeek: 4, weeks: 53, breakWeeks: 4, burst: 0.2 }, earlierYears: 0 },
-  { pattern: { perDay: 12, daysPerWeek: 4, weeks: 53, breakWeeks: 10, burst: 0.25 }, earlierYears: 1 },
+  { pattern: { perDay: 12, daysPerWeek: 4, weeks: 53, breakWeeks: 6, burst: 0.25 }, earlierYears: 1 },
   { pattern: { perDay: 16, daysPerWeek: 5, weeks: 53, breakWeeks: 0, burst: 0.25 }, earlierYears: 1 },
   { pattern: { perDay: 20, daysPerWeek: 5, weeks: 53, breakWeeks: 0, burst: 0.3 }, earlierYears: 2 },
   { pattern: { perDay: 26, daysPerWeek: 6, weeks: 53, breakWeeks: 0, burst: 0.35 }, earlierYears: 5 },
@@ -97,4 +97,13 @@ export function levelDataset(level: number, source: 'demo' | 'lab' = 'demo', now
 export function demoDataset(login = 'demo'): Dataset {
   const d = levelDataset(10);
   return { ...d, profile: { ...d.profile, login, name: 'Demonstration city' } };
+}
+
+/** The rule the whole game rests on: the same thousand contributions, twice. */
+export function thousand(kind: 'burst' | 'steady', now = new Date()): Dataset {
+  const y = now.getUTCFullYear() - 1, from = `${y}-01-01`, to = `${y}-12-31`;
+  const days = kind === 'burst' ? eachDay(from, to).map((date) => ({ date, count: date === `${y}-03-14` ? 340 : date === `${y}-03-15` ? 380 : date === `${y}-08-09` ? 280 : 0 }))
+    : patternDays({ perDay: 5, daysPerWeek: 4, weeks: 53, breakWeeks: 3, burst: 0.12 }, from, to, 'steady').map((d) => d);
+  if (kind === 'steady') { let diff = 1000 - days.reduce((s, d) => s + d.count, 0); for (let i = 0; diff !== 0 && i < days.length * 20; i++) { const d = days[(i * 7) % days.length]; if (d.count > 1 || (d.count === 1 && diff > 0)) { d.count += Math.sign(diff); diff -= Math.sign(diff); } } }
+  return syntheticDataset({ source: 'lab', login: kind, name: kind === 'burst' ? 'Three big days' : 'Steady weeks', days, label: String(y), year: y, notes: ['Synthetic comparison data, not a real GitHub account.'] });
 }
