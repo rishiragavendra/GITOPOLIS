@@ -10,6 +10,8 @@
 | `npm run build` | Pass | 10 pages, 17 API routes |
 | `npm run build:pages` | Pass | Static site tested under `/GITOPOLIS` |
 | `npm run test:e2e` | Pass | 19 of 19 on the production build |
+| Exact calendar with GitHub's own token | Pass | Saved by the deployment workflow: 120 contributions for the owner's 2026, against 92 from public search |
+| 30-second film | Pass | Chrome saved a recording after 33 seconds as MP4, 45.6 MB. Not reviewed frame by frame |
 | Live GitHub, no token | Pass | Real activity for three public accounts, from the server and from the browser |
 
 ## The rule that had to hold
@@ -40,8 +42,7 @@ A to J are fixtures in `tests/fixtures.ts`: empty, one contribution, one a day, 
 
 ## Not verified
 
-- **Exact calendar mode** was tested with mocked GraphQL answers. No token was available on the development machine. The deployment workflow uses it with GitHub's own token.
+- **The server's own exact calendar route** was tested with mocked GraphQL answers, because the development machine has no token. The same calendar query works in the deployment workflow.
 - **Google sign-in, one-press LinkedIn posting and Supabase** need accounts and keys that do not exist yet. Their guards are tested; the real services are not.
-- **The recorded film** was not played back in full.
 - **Real phones, Safari and Firefox.** Small screens were checked in Chrome's emulation.
 - **Vercel.** The build is ready but has not been deployed there.
