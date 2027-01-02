@@ -1,0 +1,43 @@
+1:"$Sreact.fragment"
+2:"/GITOPOLIS/_next/static/chunks/3kd0gwfm-w7nu.js"
+3:"/GITOPOLIS/_next/static/chunks/03qaszk_tiurd.js"
+4:I[85667,["$2","$3"],"default"]
+5:I[39756,["$2","$3"],"default"]
+6:"/GITOPOLIS/_next/static/chunks/3ef7m3johb1is.js"
+7:I[8821,["$2","$3","$6"],"default"]
+8:I[37457,["$2","$3"],"default"]
+9:"/GITOPOLIS/_next/static/chunks/0m7yrjfqe3g2j.js"
+a:I[15237,["$2","$3","$9"],"Brand"]
+b:I[22016,["$2","$3","$9"],""]
+c:I[15237,["$2","$3","$9"],"ThemeSwitch"]
+13:I[97367,["$2","$3"],"OutletBoundary"]
+14:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[97367,["$2","$3"],"$17"]
+19:"MetadataBoundary"
+1a:I[97367,["$2","$3"],"$19"]
+:HL["/GITOPOLIS/_next/static/chunks/0yozqvsi90um2.css","style"]
+:HL["/GITOPOLIS/_next/static/chunks/17ut81i1ivpxq.css","style"]
+:HL["/GITOPOLIS/_next/static/chunks/2zcv1bes9e3y7.css","style"]
+e:X
+11:X
+11:C
+12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"min-h-svh bg-sky px-3 pb-16 md:px-6","children":[["$","header",null,{"className":"mx-auto flex max-w-5xl items-start justify-between gap-3 py-4","children":[["$","div",null,{"className":"slab-thin px-3 py-1.5","children":["$","$La",null,{}]}],["$","div",null,{"className":"flex gap-2","children":[["$","$Lb",null,{"href":"/","className":"plot plot-sm max-sm:hidden","children":"Build a city"}],["$","$Lc",null,{"compact":true}]]}]]}],["$","main",null,{"className":"mx-auto max-w-5xl pt-8","children":[["$","h1",null,{"className":"carved mb-10 text-[clamp(2.4rem,6vw,4.6rem)]","children":"Uncharted land"}],["$","div",null,{"className":"slab p-5 md:p-10","children":["$","div",null,{"data-notfound":true,"children":[["$","p",null,{"className":"text-lg","children":"Nothing has been built at this address."}],["$","div",null,{"className":"mt-5 flex flex-wrap gap-3 pb-2","children":[["$","$Lb",null,{"href":"/","className":"plot plot-go","children":"Build a city"}],["$","$Lb",null,{"href":"/laboratory","className":"plot plot-dim","children":"Visit the laboratory"}]]}]]}]}]]}]]}],[["$","script","script-0",{"src":"/GITOPOLIS/_next/static/chunks/0m7yrjfqe3g2j.js","async":true}]],["$","$L13",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@15"}]}]]}],"p":"$@16","v":null,"s":"$e"}}]]
+f:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@10","v":"$11","s":"$e"},"c":"$Q12"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/GITOPOLIS/_next/static/chunks/0yozqvsi90um2.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/GITOPOLIS/_next/static/chunks/17ut81i1ivpxq.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/GITOPOLIS/_next/static/chunks/2zcv1bes9e3y7.css","precedence":"next"}],["$","script","script-0",{"src":"/GITOPOLIS/_next/static/chunks/3kd0gwfm-w7nu.js","async":true}],["$","script","script-1",{"src":"/GITOPOLIS/_next/static/chunks/03qaszk_tiurd.js","async":true}]],["$","html",null,{"lang":"en","data-theme":"terra","className":"ls2vca_variable NP1G5q_variable hp4fhq_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com https://avatars.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"}]}],["$","body",null,{"children":["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","error":"$7","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/GITOPOLIS/_next/static/chunks/3ef7m3johb1is.js","async":true}]],"template":["$","$L8",null,{}],"notFound":[["$","div",null,{"className":"min-h-svh bg-sky px-3 pb-16 md:px-6","children":[["$","header",null,{"className":"mx-auto flex max-w-5xl items-start justify-between gap-3 py-4","children":[["$","div",null,{"className":"slab-thin px-3 py-1.5","children":["$","$La",null,{}]}],["$","div",null,{"className":"flex gap-2","children":[["$","$Lb",null,{"href":"/","className":"plot plot-sm max-sm:hidden","children":"Build a city"}],["$","$Lc",null,{"compact":true}]]}]]}],["$","main",null,{"className":"mx-auto max-w-5xl pt-8","children":[["$","h1",null,{"className":"carved mb-10 text-[clamp(2.4rem,6vw,4.6rem)]","children":"Uncharted land"}],["$","div",null,{"className":"slab p-5 md:p-10","children":["$","div",null,{"data-notfound":true,"children":[["$","p",null,{"className":"text-lg","children":"Nothing has been built at this address."}],["$","div",null,{"className":"mt-5 flex flex-wrap gap-3 pb-2","children":[["$","$Lb",null,{"href":"/","className":"plot plot-go","children":"Build a city"}],["$","$Lb",null,{"href":"/laboratory","className":"plot plot-dim","children":"Visit the laboratory"}]]}]]}]}]]}]]}],[]]}]}]}]]}]]}],"p":"$@d","v":null,"s":"$e"},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L18",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#6ec8ef"}]]}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Gitopolis: your GitHub year as a living city"}],["$","meta","1",{"name":"description","content":"Every commit builds your world. Every day shapes your civilization. Turn a GitHub year into a 3D city that rewards steady habits."}],["$","meta","2",{"property":"og:title","content":"Gitopolis: your GitHub year as a living city"}],["$","meta","3",{"property":"og:description","content":"Every commit builds your world. Every day shapes your civilization. Turn a GitHub year into a 3D city that rewards steady habits."}],["$","meta","4",{"property":"og:site_name","content":"Gitopolis"}],["$","meta","5",{"property":"og:image","content":"https://rishiragavendra.github.io/GITOPOLIS/og.png"}],["$","meta","6",{"property":"og:image:width","content":"1200"}],["$","meta","7",{"property":"og:image:height","content":"630"}],["$","meta","8",{"property":"og:image:alt","content":"A miniature 3D city on a floating slab of earth"}],["$","meta","9",{"property":"og:type","content":"website"}],["$","meta","10",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","11",{"name":"twitter:title","content":"Gitopolis: your GitHub year as a living city"}],["$","meta","12",{"name":"twitter:description","content":"Every commit builds your world. Every day shapes your civilization. Turn a GitHub year into a 3D city that rewards steady habits."}],"$L1b","$L1c","$L1d","$L1e","$L1f","$L20"]}]}],null]}],"$L21"]}],"p":"$@22","v":null,"s":"$e"}},"u":"$@23","b":"7Hpf9DGaTMy9ebcZBbjC4"}
+24:I[27201,["$2","$3"],"IconMark"]
+15:null
+1b:["$","meta","13",{"name":"twitter:image","content":"https://rishiragavendra.github.io/GITOPOLIS/og.png"}]
+1c:["$","meta","14",{"name":"twitter:image:alt","content":"A miniature 3D city on a floating slab of earth"}]
+1d:["$","meta","15",{"name":"twitter:image:width","content":"1200"}]
+1e:["$","meta","16",{"name":"twitter:image:height","content":"630"}]
+1f:["$","link","17",{"rel":"icon","href":"/GITOPOLIS/icon.svg?icon.06ag8fvlyc10o.svg","sizes":"any","type":"image/svg+xml"}]
+20:["$","$L24","18",{}]
+21:["$","meta",null,{"name":"next-size-adjust","content":""}]
+e:300
+23:true
+e:C
+10:"$undefined"
+d:"$undefined"
+22:"$undefined"
+16:"$undefined"
